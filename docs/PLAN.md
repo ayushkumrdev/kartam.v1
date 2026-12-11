@@ -75,9 +75,26 @@ IFEval 34.1, HumanEval 36.6, MBPP 47.0, GSM8K 57.3, MMLU 57.8; strong Indic (MML
 | Resource | Status | Needed for |
 |---|---|---|
 | Hugging Face | Network allowed in `kartam.v1` env; token works for gated files | Stage 0 |
-| AWS | Credentials currently in container are **invalid** (`InvalidClientTokenId`) — no inventory done | Storage, tracking, fallback GPUs |
+| AWS | Read-only inventory done 11 Dec (see §0.7). **All GPU vCPU quotas in ap-south-1 = 0** → no GPU launch possible until a quota increase is approved | Storage, tracking, fallback GPUs |
 | Cluster A | **Unknown** | All GPU work |
 | This dev container | 4 CPU / 15 GB RAM / no GPU | Code, CPU tests, tiny-model tests, data pipeline |
+
+### 0.7 AWS inventory (ap-south-1, read-only, 11 Dec 2026)
+
+| Check | Result |
+|---|---|
+| GPU types offered in region | p5.4xlarge (1a/1b/1c), p5.48xlarge (1a/1b/1c), p5e.48xlarge, p5en.48xlarge (1a/1b), p4d.24xlarge, p6-b200.48xlarge (1a/1c), g6e.*, g5.48xlarge, g6.48xlarge |
+| vCPU quota — On-Demand P | **0** |
+| vCPU quota — On-Demand G/VT | **0** |
+| vCPU quota — Spot P / Spot G/VT | **0 / 0** |
+| Capacity reservations | none |
+| Existing instances | Several non-GPU instances; shared account with other teams' workloads |
+| Project user permissions | EC2 describe allowed; **denied**: Service Quotas list, S3 list buckets, Budgets, SSM |
+
+Implications:
+- AWS GPU fallback requires a **Service Quotas increase request** (On-Demand P: 8 vCPU for 1× p5.4xlarge — verify vCPU count at request time; 192 for p5.48xlarge) submitted by an account admin, plus cost approval.
+- S3 project bucket and budget alarms must be created by an admin (user lacks permissions).
+- Until then, **Cluster A is the only GPU path**.
 
 ---
 
